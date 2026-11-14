@@ -1,5 +1,6 @@
 """KEYS に並べたレポート（RUN_ALL なら全部）を取得して、件数を比べ、CSV に書き出す。"""
 
+import sys
 import traceback
 from pathlib import Path
 
@@ -43,6 +44,7 @@ def main() -> None:
     """選んだレポートを順に取得して、件数を表示し、CSV に書き出す。
 
     1 つのレポートが失敗しても止めず、残りも続けて実行する。
+    失敗が 1 件でもあるときは、終了コード 1 で終わる。
     """
     reports = _select_reports()
     if not reports:
@@ -60,6 +62,7 @@ def main() -> None:
                 _remove_stale_csv(report)
     if failed_keys:
         print(f"失敗 {len(failed_keys)} 件: {', '.join(failed_keys)}")
+        sys.exit(1)
 
 
 def _run_report(sf: SalesforceBase, report: type[SoqlReport]) -> None:
