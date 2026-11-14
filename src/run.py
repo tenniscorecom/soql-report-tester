@@ -22,6 +22,11 @@ KEYS: list[str] = [
 
 OUTPUT_DIR = Path(__file__).parent.parent / "output"
 
+# soql-collector の下書きが SOQL を完成できなかったときに 1 行目へ付ける印。
+# 先頭（前後の空白を除く）がこの印で始まる SOQL は、そのままでは Salesforce に
+# 問い合わせないので、取得せずにそのレポートだけを失敗にする。
+INCOMPLETE_SOQL_MARKER = "【未完成】"
+
 
 def _select_reports() -> list[type[SoqlReport]]:
     """実行するレポートのクラスを選ぶ。RUN_ALL なら全部、なければ KEYS の順。"""
@@ -86,6 +91,13 @@ def _run_report(sf: SalesforceBase, report: type[SoqlReport]) -> None:
     """レポート 1 件を取得して、件数を表示し、CSV に書き出す。"""
     instance = report()
     soql = instance.soql()
+    # 未完成の印が残った SOQL は、そのままでは Salesforce に問い合わせられない
+    # ので、問い合わせずにこのレポートだけを失敗にする
+    if soql.lstrip().startswith(INCOMPLETE_SOQL_MARKER):
+        raise ValueError(
+            f"SOQL が未完成の印（{INCOMPLETE_SOQL_MARKER}）で始まっている。"
+            "SOQL を完成させて、1 行目の【未完成】の行を消してください。"
+        )
     # 取り方はレポートごとの USE_BULK で選ぶ（False なら REST の query() になる）
     if report.USE_BULK:
         table = sf.bulk_query(soql)
