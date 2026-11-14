@@ -5,6 +5,3 @@
 # comken は PyPI に無い。共有サーバーを PYTHONPATH で直接参照する
 #（実行.bat が PYTHONPATH を設定する）。ここに書くと pip install -r が失敗するので入れない。
 pywin32
-
-# 使う機能に応じて追加する（使わないものは消す）
-# selenium            # ブラウザ操作
