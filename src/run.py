@@ -110,6 +110,9 @@ def _run_report(sf: SalesforceBase, report: type[SoqlReport]) -> None:
     comparison = _compare_count(sf, report, soql_count)
     # transform() が表示名で列を扱えるよう、列名を先に置き換える
     names = report.COLUMN_NAMES
+    # 重複した表示名のまま進めると comken の TableError しか出ない。どの列が
+    # 重なったかを示すため、置き換える前にここで確かめる
+    _check_column_names(report, table.columns)
     columns = [names.get(column, column) for column in table.columns]
     aliases = {names[column]: column for column in table.columns if column in names}
     table = table.select(*columns, aliases=aliases)
@@ -127,6 +130,26 @@ def _run_report(sf: SalesforceBase, report: type[SoqlReport]) -> None:
     # transform() で加工しているレポートが表示から分かるように印を付ける
     transform_tag = "[加工あり]" if report.transform is not SoqlReport.transform else ""
     print(f"{report.__name__}[{method}]{transform_tag}: {counts} / {comparison} → {path}")
+
+
+def _check_column_names(report: type[SoqlReport], columns: list[str]) -> None:
+    """表示名を置き換えたときに表示名が重複しないか確かめる。
+
+    重複 있으면 ValueError で止める。 置き換えなかった列（COLUMN_NAMES に無い
+    列）の名前と、別の列の表示名が同じになる場合も重複として扱う。
+    """
+    names = report.COLUMN_NAMES
+    grouped: dict[str, list[str]] = {}
+    for column in columns:
+        grouped.setdefault(names.get(column, column), []).append(column)
+    duplicated = {name: items for name, items in grouped.items() if len(items) > 1}
+    if not duplicated:
+        return
+    lines = "\n".join(f"  「{name}」: {', '.join(items)}" for name, items in duplicated.items())
+    raise ValueError(
+        f"COLUMN_NAMES で置き換えた後の表示名が重複している。\n{lines}\n"
+        "対処: 重複した表示名を別々にしてください。"
+    )
 
 
 def _csv_path(report: type[SoqlReport]) -> Path:
