@@ -135,7 +135,7 @@ def _run_report(sf: SalesforceBase, report: type[SoqlReport]) -> None:
 def _check_column_names(report: type[SoqlReport], columns: list[str]) -> None:
     """表示名を置き換えたときに表示名が重複しないか確かめる。
 
-    重複 있으면 ValueError で止める。 置き換えなかった列（COLUMN_NAMES に無い
+    重複があれば ValueError で止める。置き換えなかった列（COLUMN_NAMES に無い
     列）の名前と、別の列の表示名が同じになる場合も重複として扱う。
     """
     names = report.COLUMN_NAMES
