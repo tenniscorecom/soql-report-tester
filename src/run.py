@@ -29,7 +29,24 @@ def _select_reports() -> list[type[SoqlReport]]:
         # 管理番号は数値順で実行する
         return [REPORTS_BY_KEY[key] for key in sorted(REPORTS_BY_KEY, key=_report_sort_key)]
     # 番号を書き間違えたときに、Salesforce へ接続する前に止める
+    _check_keys()
     return [REPORTS_BY_KEY[key] for key in KEYS]
+
+
+def _check_keys() -> None:
+    """KEYS の管理番号が reports/ にあるか確かめる。 無ければ ValueError で止める。"""
+    missing = [key for key in KEYS if key not in REPORTS_BY_KEY]
+    if not missing:
+        return
+    # ある番号は数値順に並べる（実行順と同じなので、番号の切れ際が分かりやすい）
+    known = sorted(REPORTS_BY_KEY, key=_report_sort_key)
+    known_text = "、".join(known) if known else "（reports/ にレポートが無い）"
+    missing_text = "、".join(missing)
+    raise ValueError(
+        f"KEYS にある管理番号が reports/ に無い: {missing_text}\n"
+        f"  ある管理番号: {known_text}\n"
+        "対処: src/run.py の KEYS を、reports/ にある管理番号に直してください。"
+    )
 
 
 def _report_sort_key(key: str) -> tuple[int, int, str]:
