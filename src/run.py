@@ -4,8 +4,8 @@ import sys
 import traceback
 from pathlib import Path
 
-import pandas as pd
 from comken.core.encoding import UTF8_SIG
+from comken.core.table.model import Table
 from comken.toolbox.csv import CSV
 from comken.toolbox.salesforce.client import SalesforceBase
 from comken.toolbox.salesforce.sites import SolutionSandbox
@@ -112,11 +112,13 @@ def _run_report(sf: SalesforceBase, report: type[SoqlReport]) -> None:
     names = report.COLUMN_NAMES
     # 重複した表示名のまま進めると comken の TableError しか出ない。どの列が
     # 重なったかを示すため、置き換える前にここで確かめる
-    _check_column_names(report, [str(column) for column in table.columns])
-    table = table.rename(columns=names)
+    _check_column_names(report, table.columns)
+    columns = [names.get(column, column) for column in table.columns]
+    aliases = {names[column]: column for column in table.columns if column in names}
+    table = table.select(*columns, aliases=aliases)
     table = instance.transform(table)
-    if not isinstance(table, pd.DataFrame):
-        raise TypeError(f"transform() の戻り値が DataFrame ではありません: {type(table).__name__}")
+    if not isinstance(table, Table):
+        raise TypeError(f"transform() の戻り値が Table ではありません: {type(table).__name__}")
     path = _csv_path(report)
     # 件数が合わなくても、中身を見て確かめられるように CSV は書く
     with CSV(path, encoding=UTF8_SIG) as csv_file:

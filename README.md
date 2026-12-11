@@ -47,7 +47,7 @@ COLUMN_NAMES: ClassVar[dict[str, str]] = {
 （`transform()` を上書きしていないレポートでは、既定の処理がそのまま使われる）。
 
 ```python
-def transform(self, table: pd.DataFrame) -> pd.DataFrame:
+def transform(self, table: Table) -> Table:
     """表示名の列で、CSV に書く前に加工する。"""
     return table
 ```
