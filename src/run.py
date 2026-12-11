@@ -8,7 +8,7 @@ from comken.core.encoding import UTF8_SIG
 from comken.core.table.model import Table
 from comken.toolbox.csv import CSV
 from comken.toolbox.salesforce.client import SalesforceBase
-from comken.toolbox.salesforce.sites import SolutionSandbox
+from comken.toolbox.salesforce.sites import Solution
 
 from reports import REPORTS_BY_KEY
 from src.reports.base import SoqlReport
@@ -73,7 +73,7 @@ def main() -> None:
         print("実行するレポートがないため、Salesforce には接続しません。")
         return
     failed_keys: list[str] = []
-    with SolutionSandbox() as sf:
+    with Solution(sandbox=True) as sf:
         for report in reports:
             try:
                 _run_report(sf, report)
