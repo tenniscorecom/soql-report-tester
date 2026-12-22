@@ -2,6 +2,5 @@
 # ※ オフラインの社内BO環境では pip install は使えない。comken は共有サーバーを直接参照する。
 #    ネット接続がある開発環境で仮想環境を作るときに使う。
 
-# comken は PyPI に無い。共有サーバーを PYTHONPATH で直接参照する
-#（実行.bat が PYTHONPATH を設定する）。ここに書くと pip install -r が失敗するので入れない。
+# comken は PyPI に無い。PC に配られている PYTHONPATH から読む。ここに書くと pip install -r が失敗するので入れない。
 pywin32
