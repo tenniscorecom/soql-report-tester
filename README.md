@@ -11,13 +11,13 @@ Salesforce の SOQL レポート定義（`SoqlReport` のサブクラスを書�
 ## レポートを並べる
 
 `reports/` にレポート定義（`SoqlReport` のサブクラスを1つだけ書いた `.py`）を置く。
-`.py` には実データ（SOQL・列名）が入るので git には入りません。
+`.py` には実データ（SOQL・列名）が入るので、社外に出さない。
 
 置いた `.py` は自動で読み込まれるので、import は書かない。`src/run.py` の `KEYS` に管理番号を並べる。
 
 ```python
 KEYS: list[str] = [
-    "1001",  # 例（管理番号は架空の値）
+    "1001",  # 例（管理番号は仮の値）
 ]
 ```
 
@@ -39,7 +39,7 @@ KEYS: list[str] = [
 
 ```python
 COLUMN_NAMES: ClassVar[dict[str, str]] = {
-    "Name": "商品名",  # 例（列名・表示名は架空の値）
+    "Name": "商品名",  # 例（列名・表示名は仮の値）
 }
 ```
 

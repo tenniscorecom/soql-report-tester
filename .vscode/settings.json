@@ -1,9 +1,8 @@
 {
   // comken の場所を VS Code に教える。ここを書かないと補完も「定義へ移動」も効かない。
-  // （実行時は PC に配られている PYTHONPATH から読む。ここは編集中の VS Code のための指定）
   //
-  // PC の PYTHONPATH と同じ場所を指すこと。
   // JSON では \ が特殊文字なので、区切りは / で書く（\\server\share → //server/share）。
+  // 仮の値: 社内の comken の親フォルダに直す
   "python.analysis.extraPaths": ["F:/dev/comken"],
 
   // 社内 BO 環境には .venv が無い（pip が使えないため）。
@@ -11,15 +10,6 @@
   // 社内標準の Python を選ぶ。自宅など .venv を作れる環境ではそのまま使える。
   "python.defaultInterpreterPath": ".venv/Scripts/python.exe",
 
-  "[python]": {
-    "editor.defaultFormatter": "charliermarsh.ruff",
-    "editor.formatOnSave": true,
-    "editor.codeActionsOnSave": {
-      "source.fixAll.ruff": "explicit",
-      "source.organizeImports.ruff": "explicit"
-    }
-  },
-  "ruff.enable": true,
   "editor.rulers": [100],
 
   // bat は CP932 で開く（cmd.exe が CP932 として読むため。UTF-8 だと日本語が化ける）。
